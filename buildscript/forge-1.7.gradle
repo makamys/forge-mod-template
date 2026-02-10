@@ -67,26 +67,28 @@ if(!project.ext.override_dependencies) {
 }
 
 jar {
-    from(sourceSets.main.output);
+	from(sourceSets.main.output)
 
-    // embed libraries in jar
-    from configurations.embed.collect {
-        exclude '**/LICENSE', '**/LICENSE.txt'
-        it.isDirectory() ? it : zipTree(it)
-    }
-    
-    configurations.shade.each { dep ->
-        from(project.zipTree(dep)){
-            exclude '**/LICENSE', '**/LICENSE.txt', 'META-INF', 'META-INF/**'
-        }
-    }
+	from(configurations.embed.collect {
+		it.isDirectory() ? it : zipTree(it)
+	}) {
+		exclude 'META-INF/**'
+		exclude '**/LICENSE', '**/LICENSE.txt'
+	}
+
+	configurations.shade.each { dep ->
+		from(zipTree(dep)) {
+			exclude 'META-INF/**'
+			exclude '**/LICENSE', '**/LICENSE.txt'
+		}
+	}
 }
 
 processResources {
     // This will ensure that this task is redone when the versions or any
     // user-defined properties change.
     inputs.property "version", version
-    inputs.property "mcversion", project.minecraft.version
+    inputs.property "minecraft_version", project.minecraft.version
     inputs.properties project.ext.getProperties()
 
     filesMatching('*.info') {
